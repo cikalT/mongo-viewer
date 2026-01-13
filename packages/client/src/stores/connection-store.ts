@@ -82,6 +82,7 @@ export const useConnectionStore = create<ConnectionState>()(
       name: 'mongo-viewer-connections',
       partialize: (state) => ({
         connections: state.connections,
+        activeConnectionId: state.activeConnectionId,
       }),
     }
   )

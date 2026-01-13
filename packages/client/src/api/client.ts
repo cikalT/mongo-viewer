@@ -71,4 +71,48 @@ export const documentApi = {
     api.delete(`/databases/${database}/collections/${collection}/documents`, { params: { filter } }),
 };
 
+export const indexApi = {
+  list: (database: string, collection: string) =>
+    api.get(`/databases/${database}/collections/${collection}/indexes`),
+
+  create: (database: string, collection: string, keys: Record<string, number | string>, options?: {
+    name?: string;
+    unique?: boolean;
+    sparse?: boolean;
+    background?: boolean;
+    expireAfterSeconds?: number;
+  }) => api.post(`/databases/${database}/collections/${collection}/indexes`, { keys, options }),
+
+  drop: (database: string, collection: string, indexName: string) =>
+    api.delete(`/databases/${database}/collections/${collection}/indexes/${indexName}`),
+};
+
+export const aggregationApi = {
+  execute: (database: string, collection: string, pipeline: string, options?: {
+    allowDiskUse?: boolean;
+    maxTimeMS?: number;
+  }) => api.post(`/databases/${database}/collections/${collection}/aggregate`, { pipeline, options }),
+
+  explain: (database: string, collection: string, pipeline: string) =>
+    api.post(`/databases/${database}/collections/${collection}/aggregate/explain`, { pipeline }),
+};
+
+export const schemaApi = {
+  analyze: (database: string, collection: string, sampleSize?: number) =>
+    api.get(`/databases/${database}/collections/${collection}/schema`, {
+      params: { sampleSize },
+    }),
+};
+
+export const exportApi = {
+  export: (database: string, collection: string, format: 'json' | 'csv', filter?: string) =>
+    api.get(`/databases/${database}/collections/${collection}/export`, {
+      params: { format, filter },
+      responseType: 'blob',
+    }),
+
+  import: (database: string, collection: string, documents: string, format: 'json' | 'csv') =>
+    api.post(`/databases/${database}/collections/${collection}/import`, { documents, format }),
+};
+
 export default api;

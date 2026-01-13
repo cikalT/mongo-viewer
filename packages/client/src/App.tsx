@@ -5,8 +5,18 @@ import { Sidebar } from '@/components/layout/Sidebar';
 import { MainContent } from '@/components/layout/MainContent';
 import { ConnectionDialog } from '@/components/connection/ConnectionDialog';
 import { DocumentTable } from '@/components/documents/DocumentTable';
+import { InsertDocumentDialog } from '@/components/documents/InsertDocumentDialog';
+import { EditDocumentDialog } from '@/components/documents/EditDocumentDialog';
+import { DeleteDocumentDialog } from '@/components/documents/DeleteDocumentDialog';
+import { IndexesPanel } from '@/components/indexes/IndexesPanel';
+import { AggregationPanel } from '@/components/aggregation/AggregationPanel';
+import { SchemaPanel } from '@/components/schema/SchemaPanel';
+import { ExportDialog } from '@/components/export/ExportDialog';
+import { ImportDialog } from '@/components/export/ImportDialog';
+import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import { QueryBar } from '@/components/query/QueryBar';
 import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useConnectionStore } from '@/stores/connection-store';
 import { useUIStore } from '@/stores/ui-store';
 import { useQueryStore } from '@/stores/query-store';
@@ -25,6 +35,12 @@ const queryClient = new QueryClient({
 
 function AppContent() {
   const [showConnectionDialog, setShowConnectionDialog] = useState(false);
+  const [showInsertDialog, setShowInsertDialog] = useState(false);
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [showExportDialog, setShowExportDialog] = useState(false);
+  const [showImportDialog, setShowImportDialog] = useState(false);
+  const [selectedDocument, setSelectedDocument] = useState<Record<string, unknown> | null>(null);
   const [collectionsMap, setCollectionsMap] = useState<Map<string, any[]>>(new Map());
 
   const { activeConnectionId } = useConnectionStore();
@@ -68,6 +84,16 @@ function AppContent() {
     refetchDatabases();
   };
 
+  const handleEditDocument = (doc: Record<string, unknown>) => {
+    setSelectedDocument(doc);
+    setShowEditDialog(true);
+  };
+
+  const handleDeleteDocument = (doc: Record<string, unknown>) => {
+    setSelectedDocument(doc);
+    setShowDeleteDialog(true);
+  };
+
   return (
     <div className="h-screen flex flex-col">
       <Header />
@@ -88,27 +114,53 @@ function AppContent() {
 
             <MainContent>
               {selectedDatabase && selectedCollection && (
-                <>
-                  <div className="px-4 py-2 border-b bg-muted/30">
-                    <span className="text-sm text-muted-foreground">
-                      {selectedDatabase}
-                    </span>
-                    <span className="text-sm text-muted-foreground mx-2">/</span>
-                    <span className="text-sm font-medium">{selectedCollection}</span>
+                <Tabs defaultValue="documents" className="flex flex-col h-full">
+                  <div className="px-4 py-2 border-b bg-muted/30 flex items-center justify-between">
+                    <div>
+                      <span className="text-sm text-muted-foreground">
+                        {selectedDatabase}
+                      </span>
+                      <span className="text-sm text-muted-foreground mx-2">/</span>
+                      <span className="text-sm font-medium">{selectedCollection}</span>
+                    </div>
+                    <TabsList>
+                      <TabsTrigger value="documents">Documents</TabsTrigger>
+                      <TabsTrigger value="aggregation">Aggregation</TabsTrigger>
+                      <TabsTrigger value="schema">Schema</TabsTrigger>
+                      <TabsTrigger value="indexes">Indexes</TabsTrigger>
+                    </TabsList>
                   </div>
 
-                  <QueryBar
-                    onExecute={() => refetchDocuments()}
-                    isLoading={loadingDocuments}
-                    totalCount={documentResult?.totalCount}
-                  />
-
-                  <div className="flex-1 overflow-hidden">
-                    <DocumentTable
-                      documents={documentResult?.documents || []}
+                  <TabsContent value="documents" className="flex-1 flex flex-col overflow-hidden mt-0">
+                    <QueryBar
+                      onExecute={() => refetchDocuments()}
+                      isLoading={loadingDocuments}
+                      totalCount={documentResult?.totalCount}
+                      onInsert={() => setShowInsertDialog(true)}
+                      onExport={() => setShowExportDialog(true)}
+                      onImport={() => setShowImportDialog(true)}
                     />
-                  </div>
-                </>
+                    <div className="flex-1 overflow-hidden">
+                      <DocumentTable
+                        documents={documentResult?.documents || []}
+                        onEdit={handleEditDocument}
+                        onDelete={handleDeleteDocument}
+                      />
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="aggregation" className="flex-1 overflow-hidden mt-0">
+                    <AggregationPanel />
+                  </TabsContent>
+
+                  <TabsContent value="schema" className="flex-1 overflow-hidden mt-0">
+                    <SchemaPanel />
+                  </TabsContent>
+
+                  <TabsContent value="indexes" className="flex-1 overflow-hidden mt-0">
+                    <IndexesPanel />
+                  </TabsContent>
+                </Tabs>
               )}
             </MainContent>
           </>
@@ -133,6 +185,33 @@ function AppContent() {
         onOpenChange={setShowConnectionDialog}
         onConnect={handleConnect}
       />
+
+      <InsertDocumentDialog
+        open={showInsertDialog}
+        onOpenChange={setShowInsertDialog}
+      />
+
+      <EditDocumentDialog
+        open={showEditDialog}
+        onOpenChange={setShowEditDialog}
+        document={selectedDocument}
+      />
+
+      <DeleteDocumentDialog
+        open={showDeleteDialog}
+        onOpenChange={setShowDeleteDialog}
+        document={selectedDocument}
+      />
+
+      <ExportDialog
+        open={showExportDialog}
+        onOpenChange={setShowExportDialog}
+      />
+
+      <ImportDialog
+        open={showImportDialog}
+        onOpenChange={setShowImportDialog}
+      />
     </div>
   );
 }
@@ -140,7 +219,9 @@ function AppContent() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AppContent />
+      <ThemeProvider>
+        <AppContent />
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

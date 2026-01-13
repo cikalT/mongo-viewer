@@ -1,17 +1,19 @@
 import { useState } from 'react';
-import { Play, RotateCcw, ChevronDown, ChevronUp } from 'lucide-react';
+import { Play, RotateCcw, ChevronDown, ChevronUp, Plus, Download, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { cn } from '@/lib/utils';
 import { useQueryStore } from '@/stores/query-store';
 
 interface QueryBarProps {
   onExecute: () => void;
+  onInsert?: () => void;
+  onExport?: () => void;
+  onImport?: () => void;
   isLoading?: boolean;
   totalCount?: number;
 }
 
-export function QueryBar({ onExecute, isLoading, totalCount }: QueryBarProps) {
+export function QueryBar({ onExecute, onInsert, onExport, onImport, isLoading, totalCount }: QueryBarProps) {
   const [showOptions, setShowOptions] = useState(false);
   const {
     filter,
@@ -64,6 +66,24 @@ export function QueryBar({ onExecute, isLoading, totalCount }: QueryBarProps) {
             <ChevronDown className="h-4 w-4 ml-1" />
           )}
         </Button>
+        {onInsert && (
+          <Button onClick={onInsert} size="sm">
+            <Plus className="h-4 w-4 mr-1" />
+            Insert
+          </Button>
+        )}
+        {onImport && (
+          <Button onClick={onImport} variant="outline" size="sm">
+            <Upload className="h-4 w-4 mr-1" />
+            Import
+          </Button>
+        )}
+        {onExport && (
+          <Button onClick={onExport} variant="outline" size="sm">
+            <Download className="h-4 w-4 mr-1" />
+            Export
+          </Button>
+        )}
       </div>
 
       {showOptions && (

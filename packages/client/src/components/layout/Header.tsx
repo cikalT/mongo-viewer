@@ -1,6 +1,6 @@
-import { Database, Settings } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Database } from 'lucide-react';
 import { useConnectionStore } from '@/stores/connection-store';
+import { ThemeToggle } from '@/components/theme/ThemeToggle';
 
 export function Header() {
   const { serverInfo, activeConnectionId } = useConnectionStore();
@@ -24,9 +24,7 @@ export function Header() {
             Connected
           </div>
         )}
-        <Button variant="ghost" size="icon">
-          <Settings className="h-4 w-4" />
-        </Button>
+        <ThemeToggle />
       </div>
     </header>
   );
