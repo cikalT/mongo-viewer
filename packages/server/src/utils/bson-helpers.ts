@@ -1,4 +1,5 @@
-import { ObjectId, EJSON } from 'mongodb';
+import { ObjectId } from 'mongodb';
+import { EJSON } from 'bson';
 
 export function parseQuery(queryString: string | undefined): Record<string, any> {
   if (!queryString) return {};
